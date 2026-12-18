@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Traditions Quiz: Portugal, Polska &amp; Pākistān</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #4a0e17;
+      --crimson-deep: #29060b;
+      --pine: #133829;
+      --gold: #e6b85c;
+      --ivory: #fbf4e6;
+      --ink: #241315;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(230, 184, 92, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(25, 92, 64, 0.45), transparent 48%),
+        linear-gradient(165deg, #3b0a12 0%, #1d060a 52%, #0e261c 100%);
+      color: var(--ivory);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-parlor {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    .parlor-card {
+      background: linear-gradient(180deg, rgba(251, 244, 230, 0.98) 0%, rgba(244, 233, 211, 0.96) 100%);
+      color: var(--ink);
+      border: 1.5px solid rgba(230, 184, 92, 0.72);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(74, 14, 23, 0.12);
+    }
+
+    .parlor-dark {
+      background: rgba(29, 7, 11, 0.82);
+      border: 1px solid rgba(230, 184, 92, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .lights-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 12px 10px;
+      border-bottom: 2px solid rgba(230, 184, 92, 0.45);
+      transition: opacity 0.25s ease, max-height 0.25s ease;
+    }
+
+    .lights-off .lights-bar {
+      opacity: 0.18;
+    }
+
+    .bulb {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: -1px;
+      position: relative;
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 6px;
+      height: 5px;
+      background: #2b2118;
+      border-radius: 2px;
+    }
+
+    .bulb-gold { background: #ffd166; box-shadow: 0 0 12px #ffd166; animation-delay: 0s; }
+    .bulb-red { background: #ff595e; box-shadow: 0 0 12px #ff595e; animation-delay: 0.55s; }
+    .bulb-green { background: #52b788; box-shadow: 0 0 12px #52b788; animation-delay: 1.1s; }
+    .bulb-cream { background: #fff3d1; box-shadow: 0 0 12px #fff3d1; animation-delay: 1.65s; }
+
+    .lights-off .bulb {
+      animation: none;
+      box-shadow: none;
+      opacity: 0.45;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(0.92); filter: brightness(0.55); }
+    }
+
+    .banner-frame {
+      background:
+        radial-gradient(circle at 12% 50%, rgba(230, 184, 92, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 50%, rgba(230, 184, 92, 0.18), transparent 36%),
+        linear-gradient(125deg, #153c2c 0%, #3d0c14 55%, #153c2c 100%);
+      border: 1.5px solid rgba(230, 184, 92, 0.55);
+    }
+
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #7c1726;
+      box-shadow: 0 10px 20px rgba(74, 14, 23, 0.16);
+    }
+
+    @keyframes tickPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    .tick-urgent {
+      animation: tickPulse 0.45s ease-in-out infinite;
+      border-color: #fb7185 !important;
+      color: #fecdd3 !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300 selection:text-stone-950">
+  <canvas id="fireworksCanvas" class="pointer-events-none fixed inset-0 z-30 hidden"></canvas>
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden max-w-xs rounded-xl border border-amber-300/60 bg-stone-950/95 px-4 py-2.5 text-xs font-semibold text-amber-100 shadow-2xl"></div>
+
+  <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-4 pb-24 pt-3 sm:px-6">
+    <header class="parlor-dark mb-6 overflow-hidden rounded-3xl">
+      <div id="lightsRow" class="lights-bar" aria-hidden="true">
+        <span class="bulb bulb-gold"></span><span class="bulb bulb-red"></span><span class="bulb bulb-green"></span><span class="bulb bulb-cream"></span>
+        <span class="bulb bulb-gold"></span><span class="bulb bulb-red"></span><span class="bulb bulb-green"></span><span class="bulb bulb-cream"></span>
+        <span class="bulb bulb-gold"></span><span class="bulb bulb-red"></span><span class="bulb bulb-green"></span><span class="bulb bulb-cream"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-300/50 bg-emerald-950/80 text-2xl">🎄</div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">
+              Christmas &amp; New Year Parlor · Room <span id="roomCodeLabel">NATAL26</span>
+            </p>
+            <h1 class="font-parlor text-lg font-bold text-amber-50 sm:text-xl">
+              Holiday Traditions Quiz: Portugal, Polska &amp; Pākistān
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copyInviteBtn" type="button" class="rounded-xl border border-emerald-300/50 bg-emerald-900/60 px-3 py-2 text-xs font-bold text-emerald-100 hover:bg-emerald-800/70 transition">
+            🔗 Copy Player Link
+          </button>
+          <button id="lightsToggleBtn" type="button" class="rounded-xl border border-amber-300/45 bg-amber-400/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/25 transition">
+            ✨ Lights: ON
+          </button>
+          <button id="soundToggleBtn" type="button" class="rounded-xl border border-amber-300/45 bg-amber-400/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/25 transition">
+            🔊 Sound: ON
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. LOBBY SCREEN -->
+      <section id="lobbyScreen" class="parlor-card mx-auto max-w-2xl rounded-3xl p-6 sm:p-8">
+        <div class="text-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-700/30 bg-emerald-950 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-200">
+            🥂 Festive Salon Lobby
+          </span>
+          <h2 class="font-parlor mt-3 text-3xl font-extrabold text-stone-900">Choose Your Name &amp; Character</h2>
+          <p class="mt-2 text-sm text-stone-700">
+            Live room sync enabled via Supabase Realtime. Duplicate characters are allowed.
+          </p>
+        </div>
+
+        <form id="joinForm" class="mt-6 space-y-6" novalidate>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="sm:col-span-2">
+              <label for="playerName" class="mb-2 block text-sm font-bold text-stone-900">
+                Player Name <span class="text-rose-700">*</span>
+              </label>
+              <input id="playerName" type="text" maxlength="30" required placeholder="Enter your name..."
+                class="w-full rounded-2xl border-2 border-stone-300 bg-white px-4 py-3.5 text-base font-medium text-stone-900 placeholder-stone-400 outline-none focus:border-emerald-800" />
+              <p id="nameError" class="mt-1.5 hidden text-xs font-semibold text-rose-700">
+                Please enter your name to join the quiz.
+              </p>
+            </div>
+            <div>
+              <label for="roomInput" class="mb-2 block text-sm font-bold text-stone-900">Room Code</label>
+              <input id="roomInput" type="text" maxlength="16" value="NATAL26"
+                class="w-full rounded-2xl border-2 border-stone-300 bg-white px-3.5 py-3.5 font-mono text-sm font-bold uppercase text-stone-900 outline-none focus:border-emerald-800" />
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-sm font-bold text-stone-900">Holiday Character</span>
+              <span class="text-xs font-medium text-stone-600">No duplicate blocking</span>
+            </div>
+            <div id="characterPicker" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"></div>
+          </div>
+
+          <button type="submit"
+            class="w-full rounded-2xl border border-amber-300/60 bg-gradient-to-r from-rose-900 via-red-900 to-emerald-950 px-6 py-4 text-base font-extrabold text-amber-100 shadow-lg hover:brightness-110 transition">
+            Join Quiz Room 🎄
+          </button>
+        </form>
+
+        <div class="mt-6 border-t border-stone-300/80 pt-4">
+          <div class="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-600">
+            <span>Players Ready (<span id="lobbyCount">0</span>)</span>
+            <span id="syncStatusLabel">Connecting…</span>
+          </div>
+          <div id="lobbyRoster" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- 2. QUIZ SCREEN -->
+      <section id="quizScreen" class="hidden space-y-5">
+        <div class="parlor-dark flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="playerBadge" class="rounded-xl border border-amber-300/45 bg-amber-400/15 px-3 py-1.5 text-sm font-bold text-amber-200"></span>
+            <span id="qProgress" class="text-sm font-semibold text-amber-50/90">Question 1 / 10</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="h-3 w-36 overflow-hidden rounded-full bg-stone-900 sm:w-48">
+              <div id="timerFill" class="h-full w-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-500 transition-all duration-100"></div>
+            </div>
+            <span id="timerLabel" class="min-w-[3.4rem] rounded-xl border border-amber-300/40 bg-stone-950 px-2.5 py-1 text-center font-mono text-sm font-extrabold text-amber-300">
+              20.0s
+            </span>
+          </div>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-3">
+          <div class="parlor-card rounded-3xl p-6 lg:col-span-2">
+            <div class="banner-frame mb-5 flex items-center justify-between rounded-2xl px-5 py-4 text-amber-100">
+              <div class="flex items-center gap-3.5">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-300/50 bg-stone-950/60 text-2xl">
+                  <span id="roundEmoji">🎄</span>
+                </div>
+                <div>
+                  <span id="roundBadge" class="inline-block rounded-full bg-amber-300/20 px-2.5 py-0.5 text-xs font-extrabold tracking-wider text-amber-200">Q1</span>
+                  <p class="mt-1 text-sm font-bold tracking-wide text-amber-50">Holiday Round</p>
+                </div>
+              </div>
+              <div class="hidden sm:flex items-center gap-1.5 text-lg opacity-80" aria-hidden="true">
+                <span>❄️</span><span>✨</span>
+              </div>
+            </div>
+
+            <h2 id="questionPrompt" class="font-parlor text-xl font-bold leading-snug text-stone-900 sm:text-2xl"></h2>
+            <p id="multiSelectHint" class="mt-2 hidden rounded-xl border border-amber-600/40 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-950">
+              Select 1 to 3 countries — base points: 1 = 1000, 2 = 2000, 3 = 4000 + speed bonus (up to 500 pts).
+            </p>
+
+            <div id="optionsGrid" class="mt-5 grid gap-3 sm:grid-cols-3"></div>
+            <div id="multiSubmitRow" class="mt-4 hidden justify-end">
+              <button id="submitMultiBtn" type="button" disabled
+                class="rounded-xl border border-amber-300/60 bg-rose-900 px-5 py-2.5 text-sm font-extrabold text-amber-100 disabled:cursor-not-allowed disabled:opacity-40 hover:bg-rose-800 transition">
+                Submit Selection
+              </button>
+            </div>
+
+            <div id="feedbackPanel" class="mt-5 hidden rounded-2xl border-2 p-4 text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="feedbackHeading" class="font-extrabold"></p>
+                <span id="feedbackScore" class="rounded-full px-3 py-0.5 text-xs font-extrabold"></span>
+              </div>
+              <p id="feedbackDetail" class="mt-1.5 text-stone-800"></p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-300/80 pt-4">
+              <p class="text-xs font-semibold text-stone-700">
+                Answered: <span id="answeredCount" class="font-extrabold text-rose-900">0 / 0</span>
+              </p>
+              <div id="hostControls" class="flex items-center gap-2.5">
+                <button id="revealNowBtn" type="button"
+                  class="hidden rounded-xl border border-stone-400 bg-stone-200 px-4 py-2.5 text-xs font-extrabold text-stone-900 hover:bg-stone-300 transition">
+                  Reveal Now
+                </button>
+                <button id="nextQuestionBtn" type="button" disabled
+                  class="rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-extrabold text-amber-100 disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-800 transition">
+                  Next →
+                </button>
+              </div>
+              <p id="playerWaitHint" class="hidden text-xs font-semibold text-stone-600">
+                Waiting for Host to reveal &amp; advance…
+              </p>
+            </div>
+          </div>
+
+          <aside class="parlor-dark flex flex-col rounded-3xl p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-parlor text-base font-bold text-amber-200">Live Leaderboard</h3>
+              <span id="boardStatus" class="rounded-full bg-stone-900 px-2.5 py-0.5 text-[11px] font-semibold text-amber-100/80">Hidden</span>
+            </div>
+            <div id="leaderboardList" class="space-y-2"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3. FINAL PODIUM SCREEN -->
+      <section id="finalScreen" class="parlor-card hidden rounded-3xl p-6 sm:p-8">
+        <div class="text-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-950 px-4 py-1 text-xs font-bold uppercase tracking-wider text-amber-200">
+            🎆 Final Standings
+          </span>
+          <h2 class="font-parlor mt-3 text-3xl font-extrabold text-stone-900">Holiday Podium</h2>
+          <p class="mt-1 text-sm text-stone-700">Scores include base points and speed bonuses.</p>
+        </div>
+
+        <div id="podiumCards" class="mt-7 grid gap-4 sm:grid-cols-3"></div>
+
+        <div class="mt-7 overflow-x-auto rounded-2xl border border-stone-300 bg-white">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-stone-200 bg-stone-100 text-xs uppercase tracking-wider text-stone-600">
+              <tr>
+                <th class="px-4 py-3">Rank</th>
+                <th class="px-4 py-3">Player</th>
+                <th class="px-4 py-3 text-right">Correct</th>
+                <th class="px-4 py-3 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody id="finalRows" class="divide-y divide-stone-200"></tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="replayBtn" type="button" class="rounded-2xl bg-emerald-900 px-6 py-3 text-sm font-extrabold text-amber-100 hover:bg-emerald-800 transition">
+            Play Again (Keep Players)
+          </button>
+          <button id="newRoomBtn" type="button" class="rounded-2xl border border-stone-400 bg-white px-6 py-3 text-sm font-bold text-stone-900 hover:bg-stone-100 transition">
+            New Lobby
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="fixed inset-x-0 bottom-0 z-40 border-t border-amber-300/35 bg-stone-950/95 px-4 py-3 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+      <div class="inline-flex rounded-xl border border-stone-700 bg-stone-900 p-1 text-xs font-bold">
+        <button id="playerViewBtn" type="button" class="rounded-lg bg-amber-300 px-3 py-1.5 text-stone-950 transition">Player View</button>
+        <button id="hostViewBtn" type="button" class="rounded-lg px-3 py-1.5 text-stone-300 hover:text-white transition">Host View</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="simulateBtn" type="button" class="rounded-xl border border-amber-300/45 bg-amber-400/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/25 transition">+ Simulate Players</button>
+        <button id="resetBtn" type="button" class="rounded-xl border border-rose-400/45 bg-rose-500/20 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30 transition">Reset Quiz</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://qvsizqrlwieqxfnndgix.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-oetiIAJo2yGMmaux5k4-g_5jnj77d0';
+
+    const CHARACTERS = [
+      { id: 'santa', label: 'Santa', emoji: '🎅' },
+      { id: 'elf', label: 'Elf', emoji: '🧝' },
+      { id: 'reindeer', label: 'Reindeer', emoji: '🦌' },
+      { id: 'snowman', label: 'Snowman', emoji: '⛄' },
+      { id: 'clock', label: 'Midnight Clock', emoji: '🕰️' },
+      { id: 'fireworks', label: 'Fireworks', emoji: '🎆' }
+    ];
+
+    const TIMER_SECONDS = 20;
+
+    const QUESTIONS = [
+      { id: 1, emoji: '🕯️', question: 'Which country has a Christmas Eve supper with 12 meatless dishes and an empty chair, zero turkey, plus a surprise guest spot?', options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Polska'], note: 'Wigilia features 12 meatless dishes and an extra place setting for an unexpected guest.' },
+      { id: 2, emoji: '🍇', question: "In which country do people race to eat 12 grapes at midnight on New Year's Eve, basically turning a fruit bowl into an extreme sport?", options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Portugal'], note: 'Eating 12 grapes at midnight brings 12 wishes for the new year.' },
+      { id: 3, emoji: '✨', question: "In which country do big festive family gatherings, bright lights, and special feasts steal the spotlight, proving you don't need a snowy sleigh to throw a major celebration?", options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Pākistān'], note: 'Warm family tables, bright lights, and generous feasts anchor winter celebrations.' },
+      { id: 4, emoji: '🍽️', question: "Which country puts boiled salted cod, potatoes, and greens at the center of Christmas Eve, proving Santa might want cookies elsewhere, but here it's serious seafood?", options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Portugal'], note: 'Consoada centers on boiled salted cod, potatoes, and greens.' },
+      { id: 5, emoji: '❄️', question: 'Before the festive meal in which country, people break and share a thin wafer while wishing each other well, no dipping in tea required?', options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Polska'], note: 'Sharing Opłatek before dinner is a classic holiday tradition.' },
+      { id: 6, emoji: '🍚', question: 'Which country\'s big festive tables are famous for heavily spiced aromatic rice dishes and rich sweet treats, where "bland" is basically illegal?', options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Pākistān'], note: 'Fragrant spiced rice dishes and rich sweets headline celebratory tables.' },
+      { id: 7, emoji: '🎆', question: "In which country is it a popular New Year's Eve superstition to make noise at midnight, banging pots or setting off fireworks, while keeping a little cash in your pocket for luck?", options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Portugal'], note: 'Midnight noise, fireworks, and keeping cash for luck are popular New Year customs.' },
+      { id: 8, emoji: '☃️', question: 'In which country are festive feasts and celebrations paired with freezing winter weather and snow, where "let it snow" is not just a cute song lyric?', options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Polska'], note: 'Freezing temperatures and snow are part of the winter holiday backdrop.' },
+      { id: 9, emoji: '🥂', multiSelect: true, question: 'In which country is welcoming guests with generous feasts, warm hospitality, and rich comfort food a centerpiece of big family celebrations, so nobody leaves hungry?', options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Portugal', 'Polska', 'Pākistān'], note: 'All three cultures are renowned for warm hospitality and abundant tables.' },
+      { id: 10, emoji: '🍩', question: 'In which country do fried dough sweets dusted with sugar or cinnamon make a big comeback at holiday time, with diets officially postponed until January?', options: ['Portugal', 'Polska', 'Pākistān'], correct: ['Portugal'], note: 'Fried dough sweets coated in sugar or cinnamon are a seasonal staple.' }
+    ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRoom = (urlParams.get('room') || 'NATAL26').toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'NATAL26';
+    const initialRole = urlParams.get('role') === 'host' ? 'host' : 'player';
+
+    const state = {
+      roomId: initialRoom,
+      lightsOn: true,
+      soundOn: true,
+      viewMode: initialRole,
+      screen: 'lobby',
+      selectedChar: CHARACTERS[0].id,
+      currentPlayerId: null,
+      players: [],
+      qIndex: 0,
+      phase: 'answering',
+      startedAtMs: Date.now(),
+      selectedMulti: [],
+      timeLeft: TIMER_SECONDS,
+      timerHandle: null,
+      lastTickSecond: null,
+      supabaseReady: false
+    };
+
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    let channel = null;
+
+    // Audio Engine
+    const audioEngine = {
+      ctx: null,
+      bgmTimer: null,
+      bgmStep: 0,
+      ensureContext() {
+        if (!state.soundOn) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      playTone(freq, duration, type = 'sine', gainPeak = 0.04, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, gainPeak), now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+      startBgm() {
+        this.stopBgm();
+        if (!state.soundOn) return;
+        const melody = [
+          { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.68 },
+          { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.34 }, { f: 659.25, d: 0.68 },
+          { f: 659.25, d: 0.34 }, { f: 783.99, d: 0.34 }, { f: 523.25, d: 0.42 },
+          { f: 587.33, d: 0.28 }, { f: 659.25, d: 0.90 }
+        ];
+        const scheduleStep = () => {
+          if (!state.soundOn || state.screen !== 'quiz' || state.phase !== 'answering') return;
+          const step = melody[this.bgmStep % melody.length];
+          this.playTone(step.f, Math.min(0.7, step.d * 1.1), 'sine', 0.025, 0);
+          this.bgmStep += 1;
+          this.bgmTimer = setTimeout(scheduleStep, step.d * 880);
+        };
+        this.bgmTimer = setTimeout(scheduleStep, 120);
+      },
+      stopBgm() {
+        clearTimeout(this.bgmTimer);
+        this.bgmTimer = null;
+      },
+      playTick(remaining) {
+        if (!state.soundOn) return;
+        const urgency = remaining <= 5 ? (6 - remaining) / 5 : 0;
+        const freq = Math.ceil(remaining) % 2 === 1 ? 740 : 920;
+        this.playTone(freq, 0.07, 'square', urgency > 0 ? 0.08 : 0.02, 0);
+      },
+      playWinnerFanfare() {
+        this.stopBgm();
+        if (!state.soundOn) return;
+        const notes = [
+          { f: 523.25, d: 0.18, t: 0 }, { f: 659.25, d: 0.18, t: 0.18 },
+          { f: 783.99, d: 0.22, t: 0.36 }, { f: 1046.5, d: 0.65, t: 0.58 }
+        ];
+        notes.forEach((n) => this.playTone(n.f, n.d, 'triangle', 0.09, n.t));
+      }
+    };
+
+    const fireworks = {
+      canvas: document.getElementById('fireworksCanvas'),
+      ctx: null, particles: [], rafId: null, spawnTimer: null,
+      resize() { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; },
+      burst() {
+        const colors = ['#ffd166', '#ff595e', '#52b788', '#fff3d1', '#f472b6'];
+        const cx = this.canvas.width * (0.18 + Math.random() * 0.64);
+        const cy = this.canvas.height * (0.16 + Math.random() * 0.36);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 36; i += 1) {
+          const angle = (Math.PI * 2 * i) / 36;
+          const speed = 1.8 + Math.random() * 4.6;
+          this.particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, decay: 0.016, color });
+        }
+      },
+      start() {
+        this.stop();
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        this.canvas.classList.remove('hidden');
+        this.burst();
+        this.spawnTimer = setInterval(() => this.burst(), 780);
+        const loop = () => {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.particles = this.particles.filter((p) => p.alpha > 0.02);
+          this.particles.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= p.decay;
+            this.ctx.save(); this.ctx.globalAlpha = Math.max(0, p.alpha); this.ctx.fillStyle = p.color;
+            this.ctx.beginPath(); this.ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); this.ctx.fill(); this.ctx.restore();
+          });
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+      },
+      stop() {
+        clearInterval(this.spawnTimer); cancelAnimationFrame(this.rafId); this.particles = [];
+        if (this.ctx) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.canvas.classList.add('hidden');
+      }
+    };
+
+    // DOM refs
+    const roomCodeLabel = document.getElementById('roomCodeLabel');
+    const copyInviteBtn = document.getElementById('copyInviteBtn');
+    const roomInput = document.getElementById('roomInput');
+    const syncStatusLabel = document.getElementById('syncStatusLabel');
+    const lightsToggleBtn = document.getElementById('lightsToggleBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const lobbyScreen = document.getElementById('lobbyScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const finalScreen = document.getElementById('finalScreen');
+    const joinForm = document.getElementById('joinForm');
+    const playerNameInput = document.getElementById('playerName');
+    const nameError = document.getElementById('nameError');
+    const characterPicker = document.getElementById('characterPicker');
+    const lobbyCount = document.getElementById('lobbyCount');
+    const lobbyRoster = document.getElementById('lobbyRoster');
+    const playerBadge = document.getElementById('playerBadge');
+    const qProgress = document.getElementById('qProgress');
+    const timerFill = document.getElementById('timerFill');
+    const timerLabel = document.getElementById('timerLabel');
+    const roundEmoji = document.getElementById('roundEmoji');
+    const roundBadge = document.getElementById('roundBadge');
+    const questionPrompt = document.getElementById('questionPrompt');
+    const multiSelectHint = document.getElementById('multiSelectHint');
+    const optionsGrid = document.getElementById('optionsGrid');
+    const multiSubmitRow = document.getElementById('multiSubmitRow');
+    const submitMultiBtn = document.getElementById('submitMultiBtn');
+    const feedbackPanel = document.getElementById('feedbackPanel');
+    const feedbackHeading = document.getElementById('feedbackHeading');
+    const feedbackScore = document.getElementById('feedbackScore');
+    const feedbackDetail = document.getElementById('feedbackDetail');
+    const answeredCount = document.getElementById('answeredCount');
+    const hostControls = document.getElementById('hostControls');
+    const playerWaitHint = document.getElementById('playerWaitHint');
+    const revealNowBtn = document.getElementById('revealNowBtn');
+    const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+    const boardStatus = document.getElementById('boardStatus');
+    const leaderboardList = document.getElementById('leaderboardList');
+    const podiumCards = document.getElementById('podiumCards');
+    const finalRows = document.getElementById('finalRows');
+    const playerViewBtn = document.getElementById('playerViewBtn');
+    const hostViewBtn = document.getElementById('hostViewBtn');
+    const simulateBtn = document.getElementById('simulateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const newRoomBtn = document.getElementById('newRoomBtn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimeout = null;
+    function notify(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+    }
+
+    function escapeText(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getCharacter(id) {
+      return CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
+    }
+
+    // Supabase Room Sync
+    async function saveRoomToSupabase() {
+      if (!sb) return;
+      const payload = {
+        room_id: state.roomId,
+        state: {
+          screen: state.screen,
+          qIndex: state.qIndex,
+          phase: state.phase,
+          startedAtMs: state.startedAtMs
+        },
+        players: state.players,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('rooms').upsert(payload, { onConflict: 'room_id' });
+      if (error) {
+        syncStatusLabel.textContent = 'Local fallback';
+      } else {
+        state.supabaseReady = true;
+        syncStatusLabel.textContent = 'Live synced';
+      }
+    }
+
+    function applyRemoteRoom(row) {
+      if (!row) return;
+      const remoteState = row.state || {};
+      const remotePlayers = Array.isArray(row.players) ? row.players : [];
+
+      const prevScreen = state.screen;
+      const prevQ = state.qIndex;
+      const prevPhase = state.phase;
+
+      state.players = remotePlayers;
+      state.screen = remoteState.screen || 'lobby';
+      state.qIndex = typeof remoteState.qIndex === 'number' ? remoteState.qIndex : 0;
+      state.phase = remoteState.phase || 'answering';
+      state.startedAtMs = remoteState.startedAtMs || Date.now();
+
+      renderLobbyRoster();
+
+      if (state.screen === 'final') {
+        if (prevScreen !== 'final') showPodium(false);
+        return;
+      }
+
+      if (state.screen === 'quiz') {
+        lobbyScreen.classList.add('hidden');
+        finalScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+
+        if (prevScreen !== 'quiz' || prevQ !== state.qIndex) {
+          renderQuestionUI(true);
+        } else if (prevPhase !== state.phase && state.phase === 'revealed') {
+          revealQuestion(false);
+        } else {
+          updateAnsweredCount();
+          renderLeaderboard();
+        }
+      }
+    }
+
+    async function subscribeToRoom(roomId) {
+      state.roomId = roomId;
+      roomCodeLabel.textContent = roomId;
+      roomInput.value = roomId;
+
+      if (!sb) {
+        syncStatusLabel.textContent = 'Local mode';
+        return;
+      }
+
+      if (channel) {
+        await sb.removeChannel(channel);
+        channel = null;
+      }
+
+      const { data, error } = await sb.from('rooms').select('*').eq('room_id', roomId).maybeSingle();
+      if (!error) {
+        state.supabaseReady = true;
+        syncStatusLabel.textContent = 'Live synced';
+        if (data) applyRemoteRoom(data);
+      } else {
+        syncStatusLabel.textContent = 'Check RLS/SQL';
+      }
+
+      channel = sb
+        .channel(`room-${roomId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `room_id=eq.${roomId}` }, (payload) => {
+          applyRemoteRoom(payload.new);
+        })
+        .subscribe();
+    }
+
+    function renderCharacters() {
+      characterPicker.innerHTML = CHARACTERS.map((ch) => {
+        const selected = ch.id === state.selectedChar;
+        return `<button type="button" data-char="${ch.id}" class="flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-3 text-left transition ${
+          selected ? 'border-emerald-800 bg-emerald-950 text-amber-100 shadow-md' : 'border-stone-300 bg-white text-stone-900 hover:border-amber-600'
+        }"><span class="text-2xl">${ch.emoji}</span><span class="text-sm font-bold">${ch.label}</span></button>`;
+      }).join('');
+
+      characterPicker.querySelectorAll('button[data-char]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedChar = btn.dataset.char;
+          renderCharacters();
+        });
+      });
+    }
+
+    function renderLobbyRoster() {
+      lobbyCount.textContent = String(state.players.length);
+      if (state.players.length === 0) {
+        lobbyRoster.innerHTML = '<span class="text-xs text-stone-500">No players joined yet.</span>';
+        return;
+      }
+      lobbyRoster.innerHTML = state.players.map((p) => {
+        const ch = getCharacter(p.charId);
+        return `<span class="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-bold text-stone-900"><span>${ch.emoji}</span><span>${escapeText(p.name)}</span></span>`;
+      }).join('');
+    }
+
+    function calculateQuestionScore(question, selectedOptions, remainingSeconds, totalSeconds = TIMER_SECONDS) {
+      if (!selectedOptions || selectedOptions.length === 0) return 0;
+      const validPicks = selectedOptions.filter((opt) => question.correct.includes(opt));
+      if (validPicks.length === 0) return 0;
+      const speedBonus = Math.round((Math.max(0, remainingSeconds) / totalSeconds) * 500);
+      if (question.multiSelect) {
+        const baseMap = { 1: 1000, 2: 2000, 3: 4000 };
+        return (baseMap[validPicks.length] ?? 1000) + speedBonus;
+      }
+      return 1000 + speedBonus;
+    }
+
+    function renderQuestionUI(restartTimer = true) {
+      const q = QUESTIONS[state.qIndex];
+      state.selectedMulti = [];
+
+      const me = state.players.find((p) => p.id === state.currentPlayerId);
+      const myChar = getCharacter(me?.charId || state.selectedChar);
+      playerBadge.textContent = `${myChar.emoji} ${me?.name || 'Host'}`;
+
+      qProgress.textContent = `Question ${state.qIndex + 1} / ${QUESTIONS.length}`;
+      roundEmoji.textContent = q.emoji;
+      roundBadge.textContent = `Q${q.id}`;
+      questionPrompt.textContent = q.question;
+
+      const isMulti = Boolean(q.multiSelect);
+      multiSelectHint.classList.toggle('hidden', !isMulti);
+      multiSubmitRow.classList.toggle('hidden', !isMulti);
+      multiSubmitRow.classList.toggle('flex', isMulti);
+      submitMultiBtn.disabled = true;
+
+      feedbackPanel.classList.add('hidden');
+      const isHost = state.viewMode === 'host';
+      hostControls.classList.toggle('hidden', !isHost);
+      playerWaitHint.classList.toggle('hidden', isHost);
+
+      nextQuestionBtn.disabled = true;
+      nextQuestionBtn.textContent = state.qIndex === QUESTIONS.length - 1 ? 'Show Podium 🏆' : 'Next →';
+      revealNowBtn.classList.toggle('hidden', !isHost || state.phase !== 'answering');
+
+      optionsGrid.innerHTML = '';
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.option = opt;
+        btn.className = 'option-card rounded-2xl border-2 border-stone-300 bg-white px-4 py-5 text-center text-base font-extrabold text-stone-900';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (q.multiSelect) toggleMultiOption(opt);
+          else submitAnswer([opt]);
+        });
+        optionsGrid.appendChild(btn);
+      });
+
+      const myRecord = me?.answers?.[state.qIndex];
+      if (myRecord && myRecord.choice) {
+        Array.from(optionsGrid.children).forEach((btn) => {
+          btn.disabled = true;
+          if (myRecord.choice.includes(btn.dataset.option)) btn.classList.add('border-amber-600', 'bg-amber-100');
+        });
+        showFeedback(myRecord.isCorrect, myRecord.pts, myRecord.choice, false);
+      }
+
+      updateAnsweredCount();
+      renderLeaderboard();
+
+      if (state.phase === 'revealed') {
+        revealQuestion(false);
+      } else if (restartTimer) {
+        startCountdown();
+      }
+    }
+
+    function startCountdown() {
+      clearInterval(state.timerHandle);
+      state.lastTickSecond = null;
+      audioEngine.startBgm();
+
+      state.timerHandle = setInterval(() => {
+        if (state.phase !== 'answering') {
+          clearInterval(state.timerHandle);
+          return;
+        }
+        const elapsed = (Date.now() - state.startedAtMs) / 1000;
+        const remaining = Math.max(0, TIMER_SECONDS - elapsed);
+        state.timeLeft = remaining;
+
+        timerFill.style.width = `${(remaining / TIMER_SECONDS) * 100}%`;
+        timerLabel.textContent = `${remaining.toFixed(1)}s`;
+
+        const wholeSec = Math.ceil(remaining);
+        if (wholeSec > 0 && wholeSec !== state.lastTickSecond) {
+          state.lastTickSecond = wholeSec;
+          audioEngine.playTick(wholeSec);
+        }
+        timerLabel.classList.toggle('tick-urgent', remaining > 0 && remaining <= 5);
+
+        if (remaining <= 0) {
+          clearInterval(state.timerHandle);
+          timerFill.style.width = '0%';
+          timerLabel.textContent = '0.0s';
+          timerLabel.classList.remove('tick-urgent');
+          if (state.viewMode === 'host') revealQuestion(true);
+        }
+      }, 100);
+    }
+
+    function toggleMultiOption(choice) {
+      if (state.phase !== 'answering') return;
+      const idx = state.selectedMulti.indexOf(choice);
+      if (idx >= 0) state.selectedMulti.splice(idx, 1);
+      else state.selectedMulti.push(choice);
+
+      Array.from(optionsGrid.children).forEach((btn) => {
+        const active = state.selectedMulti.includes(btn.dataset.option);
+        btn.classList.toggle('border-amber-600', active);
+        btn.classList.toggle('bg-amber-100', active);
+      });
+      submitMultiBtn.disabled = state.selectedMulti.length === 0;
+    }
+
+    async function submitAnswer(choices) {
+      if (state.phase !== 'answering') return;
+      const selected = Array.isArray(choices) ? [...choices] : [choices];
+      if (!selected.length) return;
+
+      let me = state.players.find((p) => p.id === state.currentPlayerId);
+      if (!me) {
+        me = { id: `host-${Date.now()}`, name: 'Host', charId: 'clock', score: 0, correct: 0, answers: {}, isBot: false };
+        state.players.push(me);
+        state.currentPlayerId = me.id;
+      }
+      if (me.answers[state.qIndex]) return;
+
+      const q = QUESTIONS[state.qIndex];
+      const pts = calculateQuestionScore(q, selected, state.timeLeft, TIMER_SECONDS);
+      const isCorrect = pts > 0;
+      me.answers[state.qIndex] = { choice: selected, isCorrect, pts };
+      me.score += pts;
+      if (isCorrect) me.correct += 1;
+
+      Array.from(optionsGrid.children).forEach((btn) => {
+        btn.disabled = true;
+        if (selected.includes(btn.dataset.option)) btn.classList.add('border-amber-600', 'bg-amber-100');
+      });
+      submitMultiBtn.disabled = true;
+
+      showFeedback(isCorrect, pts, selected, false);
+      updateAnsweredCount();
+      renderLeaderboard();
+      await saveRoomToSupabase();
+    }
+
+    async function revealQuestion(shouldPersist = true) {
+      clearInterval(state.timerHandle);
+      audioEngine.stopBgm();
+      timerLabel.classList.remove('tick-urgent');
+      state.phase = 'revealed';
+
+      const q = QUESTIONS[state.qIndex];
+      state.players.forEach((p) => {
+        if (!p.answers[state.qIndex]) p.answers[state.qIndex] = { choice: null, isCorrect: false, pts: 0 };
+      });
+
+      Array.from(optionsGrid.children).forEach((btn) => {
+        btn.disabled = true;
+        const opt = btn.dataset.option;
+        btn.classList.remove('border-stone-300', 'border-amber-600', 'bg-white', 'bg-amber-100');
+        if (q.correct.includes(opt)) btn.classList.add('border-emerald-700', 'bg-emerald-100', 'text-emerald-950');
+        else btn.classList.add('border-stone-200', 'bg-stone-100', 'opacity-60');
+      });
+
+      const me = state.players.find((p) => p.id === state.currentPlayerId);
+      const record = me?.answers?.[state.qIndex];
+      if (!record || record.choice === null) showFeedback(false, 0, null, true);
+      else showFeedback(record.isCorrect, record.pts, record.choice, false);
+
+      revealNowBtn.classList.add('hidden');
+      nextQuestionBtn.disabled = false;
+      updateAnsweredCount();
+      renderLeaderboard();
+
+      if (shouldPersist) await saveRoomToSupabase();
+    }
+
+    function showFeedback(isCorrect, pts, choice, timedOut) {
+      const q = QUESTIONS[state.qIndex];
+      const choiceText = Array.isArray(choice) ? choice.join(', ') : choice;
+      feedbackPanel.classList.remove('hidden', 'border-emerald-600', 'bg-emerald-50', 'border-rose-600', 'bg-rose-50');
+      if (isCorrect) {
+        feedbackPanel.classList.add('border-emerald-600', 'bg-emerald-50');
+        feedbackHeading.textContent = `✅ Correct! (${choiceText})`;
+        feedbackHeading.className = 'font-extrabold text-emerald-900';
+        feedbackScore.textContent = `+${pts} pts`;
+        feedbackScore.className = 'rounded-full bg-emerald-700 px-3 py-0.5 text-xs font-extrabold text-white';
+      } else {
+        feedbackPanel.classList.add('border-rose-600', 'bg-rose-50');
+        feedbackHeading.textContent = timedOut ? "⏱️ Time's up! Marked as incorrect (0 pts)." : `❌ Incorrect (${choiceText})`;
+        feedbackHeading.className = 'font-extrabold text-rose-900';
+        feedbackScore.textContent = '0 pts';
+        feedbackScore.className = 'rounded-full bg-rose-700 px-3 py-0.5 text-xs font-extrabold text-white';
+      }
+      feedbackDetail.textContent = `Answer: ${q.correct.join(', ')} — ${q.note}`;
+    }
+
+    function updateAnsweredCount() {
+      const count = state.players.filter((p) => Boolean(p.answers?.[state.qIndex])).length;
+      answeredCount.textContent = `${count} / ${state.players.length}`;
+    }
+
+    function renderLeaderboard() {
+      const revealScores = state.phase === 'revealed' || state.viewMode === 'host';
+      boardStatus.textContent = revealScores ? 'Live Scores' : 'Hidden';
+      const sorted = [...state.players].sort((a, b) => b.score - a.score || b.correct - a.correct);
+      if (!sorted.length) {
+        leaderboardList.innerHTML = '<p class="text-xs text-amber-100/70">No players yet.</p>';
+        return;
+      }
+      leaderboardList.innerHTML = sorted.map((p, i) => {
+        const ch = getCharacter(p.charId);
+        const ans = p.answers?.[state.qIndex];
+        const mark = !ans ? '⏳' : state.phase === 'revealed' ? (ans.isCorrect ? '✅' : '❌') : '🔒';
+        const mine = p.id === state.currentPlayerId;
+        return `<div class="flex items-center justify-between rounded-2xl border ${mine ? 'border-amber-300 bg-amber-400/15' : 'border-amber-300/20 bg-stone-950/55'} px-3 py-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0"><span class="font-extrabold text-amber-300">#${i + 1}</span><span>${ch.emoji}</span><span class="truncate font-bold text-amber-50">${escapeText(p.name)}</span></div>
+          <div class="flex items-center gap-2 shrink-0"><span>${mark}</span><span class="font-mono font-bold text-amber-200">${revealScores ? `${p.score} pts` : '•••'}</span></div>
+        </div>`;
+      }).join('');
+    }
+
+    async function showPodium(shouldPersist = true) {
+      clearInterval(state.timerHandle);
+      audioEngine.playWinnerFanfare();
+      fireworks.start();
+      state.screen = 'final';
+      lobbyScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      finalScreen.classList.remove('hidden');
+
+      const sorted = [...state.players].sort((a, b) => b.score - a.score || b.correct - a.correct);
+      const order = [1, 0, 2];
+      const medals = ['🥇', '🥈', '🥉'];
+      podiumCards.innerHTML = order.map((idx) => {
+        const p = sorted[idx];
+        if (!p) return '<div class="hidden sm:block"></div>';
+        const ch = getCharacter(p.charId);
+        return `<div class="rounded-2xl border-2 ${idx === 0 ? 'border-amber-500 bg-amber-100/90 sm:-translate-y-2' : 'border-stone-300 bg-white'} p-5 text-center">
+          <div class="text-3xl">${medals[idx]}</div><div class="mt-2 text-3xl">${ch.emoji}</div>
+          <div class="mt-1 text-base font-extrabold text-stone-900">${escapeText(p.name)}</div>
+          <div class="mt-1 font-mono text-sm font-extrabold text-emerald-900">${p.score} pts</div>
+          <div class="text-xs text-stone-600">${p.correct} / ${QUESTIONS.length} correct</div>
+        </div>`;
+      }).join('');
+
+      finalRows.innerHTML = sorted.map((p, idx) => {
+        const ch = getCharacter(p.charId);
+        return `<tr><td class="px-4 py-3 font-bold text-stone-700">#${idx + 1}</td><td class="px-4 py-3 font-bold text-stone-950">${ch.emoji} ${escapeText(p.name)}</td><td class="px-4 py-3 text-right text-stone-700">${p.correct} / ${QUESTIONS.length}</td><td class="px-4 py-3 text-right font-mono font-extrabold text-emerald-900">${p.score} pts</td></tr>`;
+      }).join('');
+
+      if (shouldPersist) await saveRoomToSupabase();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      playerViewBtn.className = mode === 'player' ? 'rounded-lg bg-amber-300 px-3 py-1.5 text-stone-950 transition' : 'rounded-lg px-3 py-1.5 text-stone-300 hover:text-white transition';
+      hostViewBtn.className = mode === 'host' ? 'rounded-lg bg-amber-300 px-3 py-1.5 text-stone-950 transition' : 'rounded-lg px-3 py-1.5 text-stone-300 hover:text-white transition';
+      if (state.screen === 'quiz') {
+        hostControls.classList.toggle('hidden', mode !== 'host');
+        playerWaitHint.classList.toggle('hidden', mode === 'host');
+        revealNowBtn.classList.toggle('hidden', mode !== 'host' || state.phase !== 'answering');
+        renderLeaderboard();
+      }
+    }
+
+    async function simulatePlayers() {
+      const presets = [
+        { name: 'Clara', charId: 'santa' },
+        { name: 'Marek', charId: 'reindeer' },
+        { name: 'Nadia', charId: 'fireworks' }
+      ];
+      presets.forEach((preset, i) => {
+        state.players.push({ id: `sim-${Date.now()}-${i}`, name: preset.name, charId: preset.charId, score: 0, correct: 0, answers: {}, isBot: true });
+      });
+      renderLobbyRoster();
+      updateAnsweredCount();
+      renderLeaderboard();
+      await saveRoomToSupabase();
+      notify('Added 3 simulated players to room.');
+    }
+
+    async function replayKeepPlayers() {
+      fireworks.stop();
+      state.players.forEach((p) => { p.score = 0; p.correct = 0; p.answers = {}; });
+      state.screen = 'quiz';
+      state.qIndex = 0;
+      state.phase = 'answering';
+      state.startedAtMs = Date.now();
+      lobbyScreen.classList.add('hidden');
+      finalScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestionUI(true);
+      await saveRoomToSupabase();
+    }
+
+    async function resetAll() {
+      clearInterval(state.timerHandle);
+      audioEngine.stopBgm();
+      fireworks.stop();
+      state.screen = 'lobby';
+      state.qIndex = 0;
+      state.phase = 'answering';
+      state.players = [];
+      lobbyScreen.classList.remove('hidden');
+      quizScreen.classList.add('hidden');
+      finalScreen.classList.add('hidden');
+      renderCharacters();
+      renderLobbyRoster();
+      await saveRoomToSupabase();
+      notify('Room reset.');
+    }
+
+    copyInviteBtn.addEventListener('click', async () => {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const inviteUrl = `${base}?room=${encodeURIComponent(state.roomId)}`;
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        notify(`Copied player link for ${state.roomId}`);
+      } catch {
+        notify(inviteUrl);
+      }
+    });
+
+    roomInput.addEventListener('change', () => {
+      const cleaned = (roomInput.value || 'NATAL26').toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'NATAL26';
+      subscribeToRoom(cleaned);
+    });
+
+    lightsToggleBtn.addEventListener('click', () => {
+      state.lightsOn = !state.lightsOn;
+      document.body.classList.toggle('lights-off', !state.lightsOn);
+      lightsToggleBtn.textContent = state.lightsOn ? '✨ Lights: ON' : '✨ Lights: OFF';
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      soundToggleBtn.textContent = state.soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      if (!state.soundOn) audioEngine.stopBgm();
+      else if (state.screen === 'quiz' && state.phase === 'answering') audioEngine.startBgm();
+    });
+
+    joinForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      audioEngine.ensureContext();
+      const name = playerNameInput.value.trim();
+      if (!name) {
+        nameError.classList.remove('hidden');
+        playerNameInput.focus();
+        return;
+      }
+      nameError.classList.add('hidden');
+
+      const cleanedRoom = (roomInput.value || state.roomId).toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'NATAL26';
+      if (cleanedRoom !== state.roomId) await subscribeToRoom(cleanedRoom);
+
+      const player = { id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name, charId: state.selectedChar, score: 0, correct: 0, answers: {}, isBot: false };
+      state.players.push(player);
+      state.currentPlayerId = player.id;
+
+      if (state.players.length === 1 && state.screen === 'lobby') {
+        state.screen = 'quiz';
+        state.qIndex = 0;
+        state.phase = 'answering';
+        state.startedAtMs = Date.now();
+      }
+
+      await saveRoomToSupabase();
+      lobbyScreen.classList.add('hidden');
+      finalScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestionUI(true);
+    });
+
+    submitMultiBtn.addEventListener('click', () => {
+      if (state.selectedMulti.length) submitAnswer(state.selectedMulti);
+    });
+
+    revealNowBtn.addEventListener('click', () => revealQuestion(true));
+
+    nextQuestionBtn.addEventListener('click', async () => {
+      if (state.phase !== 'revealed') return;
+      if (state.qIndex < QUESTIONS.length - 1) {
+        state.qIndex += 1;
+        state.phase = 'answering';
+        state.startedAtMs = Date.now();
+        renderQuestionUI(true);
+        await saveRoomToSupabase();
+      } else {
+        await showPodium(true);
+      }
+    });
+
+    playerViewBtn.addEventListener('click', () => setViewMode('player'));
+    hostViewBtn.addEventListener('click', () => setViewMode('host'));
+    simulateBtn.addEventListener('click', simulatePlayers);
+    resetBtn.addEventListener('click', resetAll);
+    replayBtn.addEventListener('click', replayKeepPlayers);
+    newRoomBtn.addEventListener('click', resetAll);
+
+    // Boot
+    setViewMode(initialRole);
+    renderCharacters();
+    renderLobbyRoster();
+    subscribeToRoom(initialRoom);
+  </script>
+</body>
+</html>
